@@ -1,7 +1,11 @@
-const API_URL = 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-export async function fetchClientes(page = 1, limit = 10) {
-  const response = await fetch(`${API_URL}/clientes?page=${page}&limit=${limit}`);
+export async function fetchClientes(page = 1, limit = 10, search?: string) {
+  let url = `${API_URL}/clientes?page=${page}&limit=${limit}`;
+  if (search && search.trim()) {
+    url += `&search=${encodeURIComponent(search.trim())}`;
+  }
+  const response = await fetch(url);
   if (!response.ok) throw new Error('Erro ao buscar clientes');
   return response.json();
 }

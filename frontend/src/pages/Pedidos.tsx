@@ -103,6 +103,7 @@ export function Pedidos() {
     try {
       const pedidoData = {
         clienteId: clienteSelecionado.id,
+        dataPedido,
         dataRetirada,
         horaRetirada,
         valorAdiantado,

@@ -20,18 +20,19 @@ export function Clientes() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     loadClientes();
-  }, [currentPage]);
+  }, [currentPage, searchTerm]);
 
   const loadClientes = async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetchClientes(currentPage);
+      const response = await fetchClientes(currentPage, 10, searchTerm);
       setClientes(response.data);
-      setTotalPages(response.totalPages);
+      setTotalPages(Math.max(1, response.totalPages));
       setTotalItems(response.total);
     } catch (err) {
       setError('Falha ao carregar clientes.');
@@ -178,6 +179,11 @@ export function Clientes() {
                     <input 
                         type="text" 
                         placeholder="Buscar..." 
+                        value={searchTerm}
+                        onChange={(e) => {
+                          setSearchTerm(e.target.value);
+                          setCurrentPage(1);
+                        }}
                         className="pl-9 pr-4 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none w-48 transition-all"
                     />
                 </div>

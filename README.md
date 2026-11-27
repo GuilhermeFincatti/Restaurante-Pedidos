@@ -34,15 +34,14 @@ Siga os passos abaixo para configurar e rodar a aplicação.
     ```
 
 3.  Configure as variáveis de ambiente:
-    *   Crie um arquivo `.env` na raiz da pasta `backend`.
-    *   Adicione a string de conexão com o seu banco de dados PostgreSQL. Exemplo:
+    *   Copie o arquivo `backend/.env.example` para `backend/.env` (ou crie um arquivo `.env` na raiz da pasta `backend`).
+    *   Ajuste a string de conexão com o seu PostgreSQL local (ou use as variáveis `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`). Exemplo:
         ```env
-        DATABASE_URL=postgresql://usuario:senha@localhost:5432/nome_do_banco
+        DATABASE_URL=postgresql://postgres:postgres@localhost:5432/restaurante_pedidos
         PORT=3000
         ```
-    *   *Certifique-se de criar o banco de dados no PostgreSQL antes de prosseguir.*
 
-4.  Inicialize o banco de dados (tabelas e esquema):
+4.  Inicialize o banco de dados (cria o banco automaticamente caso não exista e aplica o esquema):
     ```bash
     npm run init-db
     ```
