@@ -19,9 +19,7 @@ CREATE TABLE IF NOT EXISTS pedidos (
     hora_retirada VARCHAR(10) NOT NULL,
     valor_adiantado DECIMAL(10, 2) DEFAULT 0,
     valor_total DECIMAL(10, 2) NOT NULL,
-    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    data_retirada DATE,
-    hora_retirada TIME
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS itens_pedido (

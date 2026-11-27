@@ -14,12 +14,29 @@ app.get('/clientes', async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     const offset = (page - 1) * limit;
 
-    const countResult = await db.query('SELECT COUNT(*) FROM clientes');
+    let countQuery = 'SELECT COUNT(*) FROM clientes';
+    let dataQuery = 'SELECT * FROM clientes';
+    const countParams = [];
+    const params = [];
+
+    if (search) {
+      countQuery += ' WHERE nome ILIKE $1 OR telefone ILIKE $1';
+      dataQuery += ' WHERE nome ILIKE $1 OR telefone ILIKE $1';
+      const searchPattern = `%${search}%`;
+      countParams.push(searchPattern);
+      params.push(searchPattern);
+    }
+
+    dataQuery += ` ORDER BY nome LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    params.push(limit, offset);
+
+    const countResult = await db.query(countQuery, countParams);
     const total = parseInt(countResult.rows[0].count);
 
-    const result = await db.query('SELECT * FROM clientes ORDER BY nome LIMIT $1 OFFSET $2', [limit, offset]);
+    const result = await db.query(dataQuery, params);
     
     res.json({
       data: result.rows,
@@ -190,13 +207,19 @@ app.post('/pedidos', async (req, res) => {
   const client = await db.pool.connect();
   try {
     await client.query('BEGIN');
-    const { clienteId, dataRetirada, horaRetirada, valorAdiantado, valorTotal, itens } = req.body;
+    const { clienteId, dataPedido, dataRetirada, horaRetirada, valorAdiantado, valorTotal, itens } = req.body;
 
-    const pedidoRes = await client.query(
-      `INSERT INTO pedidos (cliente_id, data_retirada, hora_retirada, valor_adiantado, valor_total) 
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [clienteId, dataRetirada, horaRetirada, valorAdiantado, valorTotal]
-    );
+    const pedidoRes = dataPedido
+      ? await client.query(
+          `INSERT INTO pedidos (cliente_id, data_pedido, data_retirada, hora_retirada, valor_adiantado, valor_total) 
+           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+          [clienteId, dataPedido, dataRetirada, horaRetirada, valorAdiantado, valorTotal]
+        )
+      : await client.query(
+          `INSERT INTO pedidos (cliente_id, data_retirada, hora_retirada, valor_adiantado, valor_total) 
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [clienteId, dataRetirada, horaRetirada, valorAdiantado, valorTotal]
+        );
     const pedidoId = pedidoRes.rows[0].id;
 
     for (const item of itens) {
